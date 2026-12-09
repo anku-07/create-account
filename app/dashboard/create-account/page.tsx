@@ -1,14 +1,10 @@
-"use client";
+import OpenAccount from "@/components/AccountUIComponents/OpenAccount";
+import DashboardWrapper from "@/components/common-layouts/DashboardWrapper";
 
-import DashboardWrapper from '@/components/common-layouts/DashboardWrapper'
-import React from 'react'
-
-const CreateAccount = () => {
+export default function CreateAccount() {
   return (
     <DashboardWrapper>
-        
+      <OpenAccount />
     </DashboardWrapper>
-  )
+  );
 }
-
-export default CreateAccount

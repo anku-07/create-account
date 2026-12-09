@@ -1,6 +1,8 @@
 "use client";
 
 import { useProfile } from "@/hooks/auth/useProfile";
+import { SessionExpiredError } from "@/api/axios/with-session-refresh";
+import Button from "../common-components/Button";
 import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
 
@@ -10,9 +12,9 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const router = useRouter();
-  const { data, isPending, isError } = useProfile();
+  const { data, isPending, error, refetch, isFetching } = useProfile();
 
-  const isUnauthenticated = !isPending && (isError || !data);
+  const isUnauthenticated = error instanceof SessionExpiredError || (!isPending && !error && !data);
 
   useEffect(() => {
     if (isUnauthenticated) {
@@ -31,6 +33,15 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
               : "Verifying your session..."}
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="m-auto space-y-3 p-6">
+        <p role="alert">Couldn’t verify your session. Please try again.</p>
+        <Button disabled={isFetching} onClick={() => refetch()}>Retry</Button>
       </div>
     );
   }

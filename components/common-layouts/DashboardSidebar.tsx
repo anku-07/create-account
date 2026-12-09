@@ -6,9 +6,7 @@ import React from "react";
 import DashboardIcon from "../ui/DashboardIcon";
 import AccountsIcon from "../ui/AccountsIcon";
 import TransactionsIcon from "../ui/TransactionsIcon";
-import CardsIcon from "../ui/CardsIcon";
 import TransfersIcon from "../ui/TransfersIcon";
-import SettingsIcon from "../ui/SettingsIcon";
 import CloseIcon from "../ui/CloseIcon";
 import LogoutIcon from "../ui/LogoutIcon";
 import { useLogout } from "@/hooks/auth/useLogout";
@@ -36,19 +34,14 @@ const NAV_ITEMS = [
     icon: <TransactionsIcon />,
   },
   {
-    label: "Cards",
-    href: "/dashboard/cards",
-    icon: <CardsIcon />,
+    label: "Deposit",
+    href: "/dashboard/deposit",
+    icon: <AccountsIcon />,
   },
   {
     label: "Transfers",
     href: "/dashboard/transfers",
     icon: <TransfersIcon />,
-  },
-  {
-    label: "Settings",
-    href: "/dashboard/settings",
-    icon: <SettingsIcon />,
   },
 ];
 
@@ -111,13 +104,15 @@ const DashboardSidebar = ({
         <div className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
           Menu
         </div>
-        <nav className="space-y-1">
+        <nav aria-label="Dashboard" className="space-y-1">
           {NAV_ITEMS.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = pathname === item.href ||
+              (item.href === "/dashboard/accounts" && pathname === "/dashboard/create-account");
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 onClick={onClose}
                 className={[
                   "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",

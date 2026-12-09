@@ -1,4 +1,6 @@
+import { isAxiosError } from "axios";
 import axiosInstance from "../axios/axios-instance";
+import { withSessionRefresh } from "../axios/with-session-refresh";
 import { endPoints } from "../endpoints/endpoints";
 
 interface IRegisterData {
@@ -18,12 +20,19 @@ export const registerUser = async (data: IRegisterData) => {
 };
 
 export const loginUser = async (data: ILoginData) => {
-  const response = await axiosInstance.post(endPoints.auth.login, data);
-  return response.data;
+  try {
+    const response = await axiosInstance.post(endPoints.auth.login, data);
+    return response.data;
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 401) {
+      throw new Error("Invalid email or password.", { cause: error });
+    }
+    throw new Error("Unable to sign in. Please try again.", { cause: error });
+  }
 };
 
 export const userProfile = async () => {
-  const response = await axiosInstance.get(endPoints.auth.profile);
+  const response = await withSessionRefresh(() => axiosInstance.get(endPoints.auth.profile));
   return response.data.data;
 };
 

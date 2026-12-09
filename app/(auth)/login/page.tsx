@@ -33,7 +33,7 @@ const Login = () => {
         },
 
         onError: (error) => {
-          toast.error(error.message || "Registration failed!");
+          toast.error(error.message);
         },
       },
     );
@@ -46,7 +46,7 @@ const Login = () => {
       subtitle="Open your personal banking account in minutes"
       footer={
         <>
-          You don't have an account?{" "}
+          Don’t have an account?{" "}
           <Link
             href="/register"
             className="font-medium text-blue-700 hover:text-blue-800 hover:underline"
