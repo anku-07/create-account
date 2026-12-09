@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import MenuIcon from "../ui/MenuIcon";
-import BellIcon from "../ui/BellIcon";
+import NotificationBell from "../NotificationUIComponents/NotificationBell";
 import ProfileIcon from "../ui/ProfileIcon";
 import LogoutIcon from "../ui/LogoutIcon";
 import { useProfile } from "@/hooks/auth/useProfile";
@@ -23,8 +23,6 @@ const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
   const { data } = useProfile();
 
   const userName = data?.user.name.split(" ")[0].charAt(0);
-
-  console.log(userName);
 
   //  Logout
   const handleLogout = () => {
@@ -85,14 +83,7 @@ const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
 
       {/* Notification + Profile Menu */}
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative cursor-pointer rounded-lg border border-slate-200 p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-        >
-          <BellIcon />
-          <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white" />
-        </button>
+        <NotificationBell />
 
         <div className="relative" ref={menuRef}>
           <button

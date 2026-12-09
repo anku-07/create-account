@@ -18,4 +18,9 @@ export const endPoints = {
     deposit: "/transactions/deposit",
     transfer: "/transactions/transfer",
   },
+  notifications: {
+    list: "/notifications",
+    stream: "/notifications/stream",
+    read: (id: string) => `/notifications/${encodeURIComponent(id)}/read`,
+  },
 };

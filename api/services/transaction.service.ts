@@ -8,7 +8,7 @@ type TransactionBalance = Pick<BankAccount, "accountNumber" | "balance" | "balan
 
 interface TransactionResult {
   account: TransactionBalance;
-  transaction: { id: string };
+  transaction: { id: string; amount: number; createdAt: string; receiverName?: string | null };
 }
 
 export type TransactionType = "deposit" | "transfer";
@@ -86,7 +86,7 @@ export function depositMoney(amount: number) {
 export async function transferMoney(payment: { toAccountNumber: string; amount: number }) {
   try {
     const { account, transaction } = await postTransaction("transfer", payment);
-    return { outcome: "completed" as const, account, reference: transaction.id };
+    return { outcome: "completed" as const, account, transaction };
   } catch (error) {
     if (!(error instanceof TransactionUnconfirmedError)) throw error;
 

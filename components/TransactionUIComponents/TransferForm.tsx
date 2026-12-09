@@ -4,10 +4,10 @@ import { SessionExpiredError } from "@/api/axios/with-session-refresh";
 import type { BankAccount } from "@/api/services/account.service";
 import { transferMoney } from "@/api/services/transaction.service";
 import { useAccountTransaction } from "@/hooks/account/useAccountTransaction";
-import { formatRupees } from "@/utils/formatRupees";
 import { parseRupeesToPaise } from "@/utils/parseRupees";
 import Button from "../common-components/Button";
 import CommonInput from "../common-components/CommonInput";
+import TransferReceipt from "./TransferReceipt";
 
 export default function TransferForm({ account }: { account: BankAccount }) {
   const [recipient, setRecipient] = useState("");
@@ -55,6 +55,10 @@ export default function TransferForm({ account }: { account: BankAccount }) {
     );
   }
 
+  if (isSuccess && data.outcome === "completed") {
+    return <TransferReceipt transaction={data.transaction} recipientAccount={variables.toAccountNumber} onDone={reset} />;
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {isBlocked && <p className="text-sm text-slate-600">Reactivate your account to send money.</p>}
@@ -93,12 +97,6 @@ export default function TransferForm({ account }: { account: BankAccount }) {
             ? "Your balance was refreshed. Review it before sending again."
             : "Your balance couldn’t be refreshed. Use Refresh balance before sending again."}
         </p>
-      )}
-      {isSuccess && data.outcome === "completed" && (
-        <div role="status" className="space-y-1 text-sm text-slate-600">
-          <p>Sent {formatRupees(variables.amount)} to account ending in {variables.toAccountNumber.slice(-4)}.</p>
-          <p className="break-all">Transfer reference <span className="font-medium text-slate-900">{data.reference}</span></p>
-        </div>
       )}
       <Button type="submit" className="w-full sm:w-auto" disabled={isBlocked || isUpdating}>
         {isPending ? "Sending…" : "Send money"}
