@@ -12,7 +12,7 @@ import CommonInput from "../common-components/CommonInput";
 export default function DepositForm({ account }: { account: BankAccount }) {
   const [amount, setAmount] = useState("");
   const [amountError, setAmountError] = useState("");
-  const { mutate, isPending, isSuccess, isUpdating, canSubmit, error, variables, reset } =
+  const { mutate, isPending, isSuccess, isUpdating, canSubmit, data, error, reset } =
     useAccountTransaction(account.id, depositMoney);
   const isBlocked = account.status === "blocked";
 
@@ -28,7 +28,11 @@ export default function DepositForm({ account }: { account: BankAccount }) {
     }
 
     setAmountError("");
-    mutate(paise, { onSuccess: () => setAmount("") });
+    mutate(paise, {
+      onSuccess: (result) => {
+        if (result.outcome === "completed") setAmount("");
+      },
+    });
   }
 
   return (
@@ -54,7 +58,17 @@ export default function DepositForm({ account }: { account: BankAccount }) {
             }}
           />
           {error && <p role="alert" className="text-sm text-red-700">{error.message}</p>}
-          {isSuccess && <p role="status" className="text-sm text-slate-600">Deposited {formatRupees(variables)}.</p>}
+          {isSuccess && data.outcome === "completed" && (
+            <p role="status" className="break-words text-sm text-slate-600">
+              Deposited {formatRupees(data.transaction.amount)}. Reference {data.transaction.id}.
+            </p>
+          )}
+          {isSuccess && data.outcome === "unconfirmed" && (
+            <p role="alert" className="text-sm text-red-700">
+              We couldn’t confirm the deposit. {data.account ? "Your balance was refreshed. " : "Your balance couldn’t be refreshed. "}
+              <Link href="/dashboard/transactions" className="underline">Check your transaction history</Link> before depositing again.
+            </p>
+          )}
           <Button type="submit" className="w-full sm:w-auto" disabled={isBlocked || isUpdating}>
             {isPending ? "Depositing…" : "Deposit"}
           </Button>

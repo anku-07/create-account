@@ -3,12 +3,14 @@ import axiosInstance from "../axios/axios-instance";
 import { withSessionRefresh } from "../axios/with-session-refresh";
 import { endPoints } from "../endpoints/endpoints";
 
-export interface CreditNotification {
+export interface TransactionNotification {
   id: string;
   type: "deposit" | "transfer";
+  direction: "debit" | "credit";
   title: string;
   amount: number;
   senderName: string | null;
+  receiverName: string | null;
   createdAt: string;
   readAt: string | null;
 }
@@ -27,7 +29,7 @@ async function notificationRequest<T>(request: () => Promise<T>) {
 
 export async function getNotifications(signal: AbortSignal) {
   const response = await notificationRequest(() =>
-    axiosInstance.get<{ data: { notifications: CreditNotification[] } }>(
+    axiosInstance.get<{ data: { notifications: TransactionNotification[] } }>(
       endPoints.notifications.list,
       { signal },
     ),
@@ -37,7 +39,7 @@ export async function getNotifications(signal: AbortSignal) {
 
 export async function markNotificationRead(id: string) {
   const response = await notificationRequest(() =>
-    axiosInstance.patch<{ data: { notification: CreditNotification } }>(endPoints.notifications.read(id)),
+    axiosInstance.patch<{ data: { notification: TransactionNotification } }>(endPoints.notifications.read(id)),
   );
   return response.data.data.notification;
 }

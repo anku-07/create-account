@@ -52,13 +52,14 @@ const DashboardSidebar = ({
   const router = useRouter();
   const pathname = usePathname();
 
-  const { mutate } = useLogout();
+  const { mutate, isPending } = useLogout();
 
   const handleLogout = () => {
+    if (isPending) return;
     mutate(undefined, {
       onSuccess: () => {
         toast.success("Logout successful!");
-        router.push("/login");
+        router.replace("/login");
       },
 
       onError: (error) => {
@@ -131,27 +132,15 @@ const DashboardSidebar = ({
         </nav>
       </div>
 
-      {/* Bottom section */}
-      <div className="space-y-4">
-        <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            256-bit Protected
-          </div>
-          <p className="mt-1 text-xs leading-relaxed text-emerald-700/90">
-            Your session and transfers are encrypted end-to-end.
-          </p>
-        </div>
-
-        <button
-          onClick={handleLogout}
-          type="button"
-          className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-        >
-          <LogoutIcon />
-          <span>Logout</span>
-        </button>
-      </div>
+      <button
+        onClick={handleLogout}
+        type="button"
+        disabled={isPending}
+        className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <LogoutIcon />
+        <span>{isPending ? "Signing out…" : "Logout"}</span>
+      </button>
     </aside>
   );
 

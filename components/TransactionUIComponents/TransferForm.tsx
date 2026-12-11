@@ -93,9 +93,8 @@ export default function TransferForm({ account }: { account: BankAccount }) {
       {error && <p role="alert" className="text-sm text-red-700">{error.message}</p>}
       {isSuccess && data.outcome === "unconfirmed" && (
         <p role="alert" className="text-sm text-red-700">
-          We couldn’t confirm the transfer. {data.account
-            ? "Your balance was refreshed. Review it before sending again."
-            : "Your balance couldn’t be refreshed. Use Refresh balance before sending again."}
+          We couldn’t confirm the transfer. {data.account ? "Your balance was refreshed. " : "Your balance couldn’t be refreshed. "}
+          <Link href="/dashboard/transactions" className="underline">Check your transaction history</Link> before sending again.
         </p>
       )}
       <Button type="submit" className="w-full sm:w-auto" disabled={isBlocked || isUpdating}>

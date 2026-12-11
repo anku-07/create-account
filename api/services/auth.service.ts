@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 import axiosInstance from "../axios/axios-instance";
-import { withSessionRefresh } from "../axios/with-session-refresh";
+import { SessionExpiredError, withSessionRefresh } from "../axios/with-session-refresh";
 import { endPoints } from "../endpoints/endpoints";
 
 interface IRegisterData {
@@ -15,8 +15,16 @@ interface ILoginData {
 }
 
 export const registerUser = async (data: IRegisterData) => {
-  const response = await axiosInstance.post(endPoints.auth.register, data);
-  return response.data;
+  try {
+    const response = await axiosInstance.post(endPoints.auth.register, data);
+    return response.data;
+  } catch (error) {
+    if (isAxiosError(error) && [400, 409].includes(error.response?.status ?? 0)) {
+      const message = error.response?.data?.message;
+      if (typeof message === "string" && message) throw new Error(message, { cause: error });
+    }
+    throw new Error("Unable to register. Please try again.", { cause: error });
+  }
 };
 
 export const loginUser = async (data: ILoginData) => {
@@ -37,6 +45,9 @@ export const userProfile = async () => {
 };
 
 export const logoutUser = async () => {
-  const response = await axiosInstance.post(endPoints.auth.logout);
-  return response.data;
+  try {
+    await withSessionRefresh(() => axiosInstance.post(endPoints.auth.logout));
+  } catch (error) {
+    if (!(error instanceof SessionExpiredError)) throw error;
+  }
 };

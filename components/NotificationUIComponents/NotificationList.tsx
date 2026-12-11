@@ -1,4 +1,4 @@
-import type { CreditNotification } from "@/api/services/notification.service";
+import type { TransactionNotification } from "@/api/services/notification.service";
 import { formatRupees } from "@/utils/formatRupees";
 
 const notificationDate = new Intl.DateTimeFormat("en-IN", {
@@ -8,18 +8,20 @@ const notificationDate = new Intl.DateTimeFormat("en-IN", {
 });
 
 interface NotificationListProps {
-  items: CreditNotification[];
+  items: TransactionNotification[];
   openId: string | null;
-  onOpen: (notification: CreditNotification) => void;
+  onOpen: (notification: TransactionNotification) => void;
 }
 
 export default function NotificationList({ items, openId, onOpen }: NotificationListProps) {
-  if (!items.length) return <p className="px-4 py-5 text-sm text-slate-600">No credit notifications yet.</p>;
+  if (!items.length) return <p className="px-4 py-5 text-sm text-slate-600">No transaction notifications yet.</p>;
 
   return (
     <ul className="divide-y divide-slate-100">
       {items.map((item) => {
         const isOpen = openId === item.id;
+        const isDebit = item.direction === "debit";
+        const counterparty = isDebit ? item.receiverName : item.senderName;
         return (
           <li key={item.id} className={item.readAt ? "" : "bg-blue-50/70"}>
             <button
@@ -34,10 +36,12 @@ export default function NotificationList({ items, openId, onOpen }: Notification
                   {!item.readAt && <span className="sr-only">Unread. </span>}
                   {item.title}
                 </p>
-                {item.senderName && <p className="break-words text-xs text-slate-600">From {item.senderName}</p>}
+                {counterparty && (
+                  <p className="break-words text-xs text-slate-600">{isDebit ? "To" : "From"} {counterparty}</p>
+                )}
               </div>
-              <p className="max-w-[55%] break-all text-right text-sm font-semibold tabular-nums text-emerald-700">
-                +{formatRupees(item.amount)}
+              <p className={`max-w-[55%] break-all text-right text-sm font-semibold tabular-nums ${isDebit ? "text-slate-900" : "text-emerald-700"}`}>
+                {isDebit ? "−" : "+"}{formatRupees(item.amount)}
               </p>
             </button>
             <div id={`notification-${item.id}`} hidden={!isOpen} className="px-4 pb-3 text-xs text-slate-600">

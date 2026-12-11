@@ -62,6 +62,9 @@ const Register = () => {
           type="text"
           name="name"
           autoComplete="name"
+          required
+          minLength={2}
+          maxLength={100}
           placeholder="John Doe"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -72,6 +75,7 @@ const Register = () => {
           type="email"
           name="email"
           autoComplete="email"
+          required
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -83,7 +87,9 @@ const Register = () => {
           name="password"
           autoComplete="new-password"
           placeholder="Create a strong password"
-          helperText="Use at least 8 characters"
+          helperText="Use at least 6 characters"
+          required
+          minLength={6}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           rightElement={

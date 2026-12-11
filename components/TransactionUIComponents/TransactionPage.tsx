@@ -34,7 +34,7 @@ export default function TransactionPage({
         </h2>
         <p className="text-sm text-slate-600">
           {isDeposit
-            ? "Add funds to your BankFlow account."
+            ? "Add simulated funds to your BankFlow account."
             : "Send funds to another BankFlow account."}
         </p>
       </header>

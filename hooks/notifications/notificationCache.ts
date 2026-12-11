@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getNotifications, type CreditNotification } from "@/api/services/notification.service";
+import { getNotifications, type TransactionNotification } from "@/api/services/notification.service";
 
-export function mergeNotifications(current: CreditNotification[], incoming: CreditNotification[]) {
+export function mergeNotifications(current: TransactionNotification[], incoming: TransactionNotification[]) {
   const byId = new Map(current.map((item) => [item.id, item]));
   for (const item of incoming) {
     byId.set(item.id, { ...item, readAt: byId.get(item.id)?.readAt ?? item.readAt });
@@ -18,9 +18,9 @@ export function notificationQuery(userKey?: string, accountId?: string) {
     enabled: Boolean(userKey && accountId),
     retry: false,
     queryFn: async ({ signal, client }) => {
-      const previous = new Set(client.getQueryData<CreditNotification[]>(queryKey)?.map((item) => item.id));
+      const previous = new Set(client.getQueryData<TransactionNotification[]>(queryKey)?.map((item) => item.id));
       const items = await getNotifications(signal);
-      const current = client.getQueryData<CreditNotification[]>(queryKey) ?? [];
+      const current = client.getQueryData<TransactionNotification[]>(queryKey) ?? [];
       const byId = new Map(current.map((item) => [item.id, item]));
       // Keep live arrivals during this request and preserve any read acknowledged while it was in flight.
       const live = current.filter((item) => !previous.has(item.id));

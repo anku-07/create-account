@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { SessionExpiredError } from "@/api/axios/with-session-refresh";
 import type { BankAccount } from "@/api/services/account.service";
-import { openNotificationStream, type CreditNotification } from "@/api/services/notification.service";
+import { openNotificationStream, type TransactionNotification } from "@/api/services/notification.service";
 import { formatRupees } from "@/utils/formatRupees";
 import { mergeNotifications, notificationQuery } from "./notificationCache";
 
@@ -55,23 +55,27 @@ export function useNotificationStream(userKey?: string, accountId?: string) {
 
       stream.addEventListener("notification", (event: MessageEvent<string>) => {
         if (!isCurrent() || source !== stream) return;
-        let item: CreditNotification;
+        let item: TransactionNotification;
         try {
           item = JSON.parse(event.data);
           if (!item || typeof item.id !== "string" || typeof item.createdAt !== "string" ||
-              typeof item.title !== "string" || !Number.isSafeInteger(item.amount) || item.amount <= 0) return;
+              typeof item.title !== "string" || (item.direction !== "debit" && item.direction !== "credit") ||
+              !Number.isSafeInteger(item.amount) || item.amount <= 0) return;
         } catch {
           return;
         }
 
-        client.setQueryData<CreditNotification[]>(options.queryKey, (current = []) =>
+        client.setQueryData<TransactionNotification[]>(options.queryKey, (current = []) =>
           mergeNotifications(current, [item]),
         );
         if (seen.has(item.id)) return;
 
         seen.add(item.id);
-        const sender = item.senderName ? ` from ${item.senderName}` : "";
-        toast.success(`${item.title} · ${formatRupees(item.amount)}${sender}`);
+        const isDebit = item.direction === "debit";
+        const counterparty = isDebit ? item.receiverName : item.senderName;
+        const name = counterparty ? ` ${isDebit ? "to" : "from"} ${counterparty}` : "";
+        const amount = `${isDebit ? "−" : "+"}${formatRupees(item.amount)}`;
+        toast.success(`${item.title} · ${amount}${name}`);
         void refreshBalance();
       });
 

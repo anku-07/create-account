@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { SessionExpiredError } from "@/api/axios/with-session-refresh";
-import type { CreditNotification } from "@/api/services/notification.service";
+import type { TransactionNotification } from "@/api/services/notification.service";
 import { useAccount, useAccountQueryKey } from "@/hooks/account/useAccount";
 import { useNotifications } from "@/hooks/notifications/useNotifications";
 import { useNotificationStream } from "@/hooks/notifications/useNotificationStream";
@@ -53,7 +53,7 @@ function NotificationPanel({ userKey, accountId, accountLoading, accountError, r
     };
   }, [isOpen]);
 
-  function openItem(item: CreditNotification) {
+  function openItem(item: TransactionNotification) {
     if (openId === item.id) {
       setOpenId(null);
       return;
@@ -80,7 +80,7 @@ function NotificationPanel({ userKey, accountId, accountLoading, accountError, r
           </span>
         )}
       </button>
-      <section id={panelId} hidden={!isOpen} aria-label="Credit notifications" className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-5rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+      <section id={panelId} hidden={!isOpen} aria-label="Transaction notifications" className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-5rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
         <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Notifications</h2>
         {sessionExpired ? (
           <p role="alert" className="p-4 text-sm">

@@ -13,10 +13,16 @@ export default function HistoryList({ entries }: { entries: TransactionHistoryEn
       {entries.map((entry) => {
         const isCredit = entry.direction === "credit";
         const title = entry.type === "deposit" ? "Deposit" : isCredit ? "Incoming transfer" : "Outgoing transfer";
+        const counterparty = isCredit ? entry.senderName : entry.receiverName;
 
         return (
           <li key={entry.id} className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-x-3 gap-y-1 px-4 py-4 sm:px-5">
-            <p className="font-medium">{title}</p>
+            <div className="min-w-0">
+              <p className="font-medium">{title}</p>
+              {entry.type === "transfer" && counterparty && (
+                <p className="break-words text-sm text-slate-600">{isCredit ? "From" : "To"} {counterparty}</p>
+              )}
+            </div>
             <p className={`break-all text-right font-semibold tabular-nums ${isCredit ? "text-emerald-700" : "text-slate-900"}`}>
               {isCredit ? "+" : "−"}{formatRupees(entry.amount)}
             </p>
