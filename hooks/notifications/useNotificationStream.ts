@@ -5,6 +5,7 @@ import { SessionExpiredError } from "@/api/axios/with-session-refresh";
 import type { BankAccount } from "@/api/services/account.service";
 import { openNotificationStream, type TransactionNotification } from "@/api/services/notification.service";
 import { formatRupees } from "@/utils/formatRupees";
+import { transactionHistoryKey } from "@/hooks/transactions/useTransactionHistory";
 import { mergeNotifications, notificationQuery } from "./notificationCache";
 
 export function useNotificationStream(userKey?: string, accountId?: string) {
@@ -21,7 +22,10 @@ export function useNotificationStream(userKey?: string, accountId?: string) {
     let closed = false;
     let delay = 1000;
     const isCurrent = () => !closed && client.getQueryData<BankAccount>(accountKey)?.id === accountId;
-    const refreshBalance = () => client.invalidateQueries({ queryKey: accountKey, exact: true });
+    function refreshTransactions() {
+      void client.invalidateQueries({ queryKey: accountKey, exact: true });
+      void client.invalidateQueries({ queryKey: transactionHistoryKey(userKey) });
+    }
 
     async function reconcileAfterReady() {
       // A read already in flight may have started before the stream cursor was ready.
@@ -50,7 +54,7 @@ export function useNotificationStream(userKey?: string, accountId?: string) {
         if (!isCurrent() || source !== stream) return;
         delay = 1000;
         void reconcileAfterReady();
-        void refreshBalance();
+        refreshTransactions();
       });
 
       stream.addEventListener("notification", (event: MessageEvent<string>) => {
@@ -76,7 +80,7 @@ export function useNotificationStream(userKey?: string, accountId?: string) {
         const name = counterparty ? ` ${isDebit ? "to" : "from"} ${counterparty}` : "";
         const amount = `${isDebit ? "−" : "+"}${formatRupees(item.amount)}`;
         toast.success(`${item.title} · ${amount}${name}`);
-        void refreshBalance();
+        refreshTransactions();
       });
 
       stream.addEventListener("error", () => {

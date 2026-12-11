@@ -18,6 +18,14 @@ export const endPoints = {
     deposit: "/transactions/deposit",
     transfer: "/transactions/transfer",
   },
+  beneficiaries: {
+    list: "/beneficiaries",
+    byId: (id: string) => `/beneficiaries/${encodeURIComponent(id)}`,
+  },
+  transfers: {
+    create: "/transfers",
+    byId: (id: string) => `/transfers/${encodeURIComponent(id)}`,
+  },
   notifications: {
     list: "/notifications",
     stream: "/notifications/stream",

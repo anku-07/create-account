@@ -59,13 +59,13 @@ export default function TransactionPage({
             key={account.id}
             className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(14rem,0.65fr)]"
           >
-            <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-              {isDeposit ? (
+            {isDeposit ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
                 <DepositForm account={account} />
-              ) : (
-                <TransferForm account={account} />
-              )}
-            </div>
+              </div>
+            ) : (
+              <TransferForm account={account} />
+            )}
             <aside className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
               <dl className="space-y-1">
                 <dt className="text-sm text-slate-600">Available balance</dt>
@@ -78,6 +78,12 @@ export default function TransactionPage({
                 <dd className="text-sm font-medium">
                   Account ending in {account.accountNumber.slice(-4)}
                 </dd>
+                {!isDeposit && (
+                  <>
+                    <dt className="pt-2 text-sm text-slate-600">Status</dt>
+                    <dd className="text-sm font-medium capitalize">{account.status}</dd>
+                  </>
+                )}
               </dl>
               <RefreshBalance accountId={account.id} />
             </aside>

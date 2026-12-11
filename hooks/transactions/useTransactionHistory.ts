@@ -5,11 +5,13 @@ import {
 } from "@/api/services/transaction.service";
 import { useAccountQueryKey } from "@/hooks/account/useAccount";
 
+export const transactionHistoryKey = (userKey?: string) => ["transaction-history", userKey] as const;
+
 export function useTransactionHistory(filters: TransactionHistoryFilters, page: number) {
   const [, userKey] = useAccountQueryKey();
 
   return useQuery({
-    queryKey: ["transaction-history", userKey, filters, page],
+    queryKey: [...transactionHistoryKey(userKey), filters, page],
     queryFn: ({ signal }) => getTransactionHistory({ ...filters, page }, signal),
     enabled: Boolean(userKey),
     gcTime: 0,
